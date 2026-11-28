@@ -1645,10 +1645,21 @@ def main():
     # It will now only catch callbacks that were not handled by more specific handlers above.
     app.add_handler(CallbackQueryHandler(handle_buttons))
 
-    # ==============================
+     # ==============================
     # START BOT
     # ==============================
     logging.info("🚀 CARD-X-CHK Bot Started Successfully")
+
+    # RENDER PORT FIX START
+    import threading
+    from aiohttp import web
+    def run_fake_server():
+        web_app = web.Application()
+        web_app.router.add_get('/', lambda r: web.Response(text="Bot is alive!"))
+        web.run_app(web_app, host='0.0.0.0', port=int(os.environ.get("PORT", 8080)))
+    
+    threading.Thread(target=run_fake_server, daemon=True).start()
+    # RENDER PORT FIX END
 
     try:
         app.run_polling()
@@ -1659,4 +1670,4 @@ def main():
         logging.info("🔒 Database connections closed.")
 
 if __name__ == "__main__":
-    main()
+    main() 
