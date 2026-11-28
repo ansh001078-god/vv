@@ -84,7 +84,7 @@ def setup_database() -> None:
     conn = connection_pool.getconn()
     try:
         with conn.cursor() as cur:
-            # Create users table (with proxies column as JSON)
+            # Create users table (added plan_expiry column)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id BIGINT PRIMARY KEY,
@@ -92,9 +92,13 @@ def setup_database() -> None:
                     joined_at TIMESTAMP DEFAULT NOW(),
                     tier TEXT DEFAULT 'Trial',
                     credits INT DEFAULT 250,
-                    proxies JSONB DEFAULT '[]'::jsonb
+                    proxies JSONB DEFAULT '[]'::jsonb,
+                    plan_expiry TIMESTAMP
                 )
             """)
+            
+            # Ensure plan_expiry exists in case the table was already created before
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expiry TIMESTAMP;")
             
             # Create user_plans table for managing paid plans
             cur.execute("""
