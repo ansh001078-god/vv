@@ -1650,13 +1650,20 @@ def main():
     # ==============================
     logging.info("🚀 CARD-X-CHK Bot Started Successfully")
 
-    # RENDER PORT FIX START
+      # RENDER PORT FIX START
     import threading
     from aiohttp import web
     def run_fake_server():
         web_app = web.Application()
         web_app.router.add_get('/', lambda r: web.Response(text="Bot is alive!"))
-        web.run_app(web_app, host='0.0.0.0', port=int(os.environ.get("PORT", 8080)))
+        # Thread mein signal handler disable karna zaroori hai Python 3.14 ke liye
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        runner = web.AppRunner(web_app)
+        loop.run_until_complete(runner.setup())
+        site = web.TCPSite(runner, '0.0.0.0', int(os.environ.get("PORT", 8080)))
+        loop.run_until_complete(site.start())
+        loop.run_forever()
     
     threading.Thread(target=run_fake_server, daemon=True).start()
     # RENDER PORT FIX END
