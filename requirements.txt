@@ -12,3 +12,14 @@ pyrogram
 tgcrypto
 aiohttp
 requests
+colorama
+pyrogram
+tgcrypto
+aiohttp
+aiofiles
+psycopg2-binary
+python-telegram-bot
+requests
+beautifulsoup4
+lxml
+python-dotenv
